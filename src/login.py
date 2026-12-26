@@ -84,7 +84,14 @@ def login(username: str, password: str) -> str:
         if token:
             return token
 
-    # 失败：尝试从返回页面提取错误信息
-    err = re.search(r'id="login-error-msg"[^>]*>([^<]+)', r2.text)
-    hint = err.group(1).strip() if err else "未知错误（可能需要验证码或页面结构变化）"
-    raise RuntimeError(f"SSO 登录失败: {hint}")
+    # 登录失败：仅输出脱敏诊断
+    from urllib.parse import urlsplit
+
+    print(f"SSO 响应状态：{r2.status_code}")
+    print(f"SSO 响应网站：{urlsplit(r2.url).hostname}")
+    print(f"SSO 重定向次数：{len(r2.history)}")
+    if "smsLogin" in r2.text:
+        print("SSO 页面包含短信认证标记：smsLogin")
+    else:
+        print("SSO 页面未发现 smsLogin 标记；不能据此排除二次验证。")
+    raise RuntimeError("SSO 登录未取得凭据，请结合脱敏诊断与学校官方页面排查。")
