@@ -61,7 +61,7 @@ def login(username: str, password: str) -> str:
     execution = _parse_field(r.text, "login-page-flowkey")
 
     # 2. 加密密码并提交表单
-   data = {
+    data = {
         "type": "UsernamePassword",
         "_eventId": "submit",
         "geolocation": "",
